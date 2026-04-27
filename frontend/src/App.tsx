@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import HeroIntro from './components/HeroIntro';
 import TerminalPage from './pages/TerminalPage';
 import LoginPage from './pages/LoginPage';
 import AdminDashboard from './pages/AdminDashboard';
@@ -16,28 +17,35 @@ const ProtectedRoute = ({ children, role }: { children: React.ReactNode; role?: 
 };
 
 function App() {
+  const [showIntro, setShowIntro] = useState(() => {
+    return !sessionStorage.getItem('intro_seen');
+  });
+
   useEffect(() => {
-    // Initial theme setup in case it wasn't caught by Navbar (e.g. if Navbar unmounts, though it's always rendered here)
-    const isDarkMode = localStorage.getItem('theme') === 'dark';
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    document.documentElement.classList.add('dark');
   }, []);
+
+  const handleIntroComplete = () => {
+    setShowIntro(false);
+    sessionStorage.setItem('intro_seen', 'true');
+  };
 
   return (
     <Router>
       <div style={{ minHeight: '100vh', background: 'var(--bg-color)', color: 'var(--text-main)', fontFamily: 'Inter, sans-serif' }}>
-        {/* Blueprint grid overlay */}
+        {/* Animated neon grid background */}
         <div className="grid-bg" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 }} />
+
+        {/* 3D Intro Animation */}
+        {showIntro && <HeroIntro onComplete={handleIntroComplete} />}
 
         <Navbar />
 
         <main style={{ position: 'relative', zIndex: 1 }}>
           <Routes>
-            <Route path="/" element={<TerminalPage />} />
-            <Route path="/workflow" element={<WorkflowPage />} />
+            {/* Workflow is now the landing page */}
+            <Route path="/" element={<WorkflowPage />} />
+            <Route path="/terminal" element={<TerminalPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route
               path="/admin"
@@ -59,7 +67,13 @@ function App() {
         </main>
 
         {/* System status footer */}
-        <footer style={{ position: 'fixed', bottom: '1rem', right: '1rem', zIndex: 50, pointerEvents: 'none', opacity: 0.5, textAlign: 'right', fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', lineHeight: 1.6 }}>
+        <footer style={{
+          position: 'fixed', bottom: '1rem', right: '1rem', zIndex: 50,
+          pointerEvents: 'none', opacity: 0.3, textAlign: 'right',
+          fontFamily: 'JetBrains Mono, monospace', fontSize: '10px',
+          fontWeight: 700, textTransform: 'uppercase', lineHeight: 1.6,
+          color: 'var(--neon-purple)',
+        }}>
           <p>AEGISNET-X v2.04</p>
           <p>ENCRYPTION: ACTIVE</p>
           <p>NODES: CONNECTED</p>

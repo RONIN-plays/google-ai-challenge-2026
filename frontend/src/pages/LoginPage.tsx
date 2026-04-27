@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('admin'); // admin or org
+  const [role, setRole] = useState('admin');
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
@@ -27,78 +27,133 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen pt-20 flex items-center justify-center bg-[var(--bg-color)] px-4 relative overflow-hidden">
-      {/* Background Decorative Elements */}
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-[0.03]">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] border-[100px] border-[var(--text-main)] rounded-full" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border-[60px] border-[var(--text-main)] rounded-full" />
-      </div>
+    <div style={{
+      minHeight: '100vh', paddingTop: '5rem',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: 'var(--bg-color)', position: 'relative', overflow: 'hidden',
+    }}>
+      {/* Background glow orbs */}
+      <div style={{
+        position: 'absolute', top: '20%', left: '30%',
+        width: 400, height: 400, borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(168, 85, 247, 0.08) 0%, transparent 70%)',
+        pointerEvents: 'none',
+      }} />
+      <div style={{
+        position: 'absolute', bottom: '10%', right: '20%',
+        width: 300, height: 300, borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(6, 182, 212, 0.06) 0%, transparent 70%)',
+        pointerEvents: 'none',
+      }} />
 
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md z-10"
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        style={{ width: '100%', maxWidth: '420px', padding: '0 1rem', zIndex: 10 }}
       >
-        <div className="brutalist-card p-0 overflow-hidden bg-[var(--card-bg)] border-4 border-[var(--border-color)] shadow-[12px_12px_0px_0px_var(--shadow-color)]">
+        <div style={{
+          background: 'rgba(15, 15, 35, 0.7)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          border: '1px solid rgba(168, 85, 247, 0.15)',
+          borderRadius: '20px',
+          overflow: 'hidden',
+          boxShadow: '0 0 60px rgba(168, 85, 247, 0.08), 0 20px 60px rgba(0, 0, 0, 0.5)',
+        }}>
           {/* Header */}
-          <div className="bg-[var(--text-main)] p-6 flex flex-col items-center text-center">
-            <div className="bg-[var(--primary)] p-4 border-4 border-[var(--border-color)] shadow-[4px_4px_0px_0px_var(--shadow-color)] mb-4">
-              <Shield className="text-[var(--primary-text)]" size={40} />
+          <div style={{
+            padding: '2rem', textAlign: 'center',
+            borderBottom: '1px solid rgba(168, 85, 247, 0.1)',
+            background: 'linear-gradient(180deg, rgba(168, 85, 247, 0.06) 0%, transparent 100%)',
+          }}>
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              width: 64, height: 64, borderRadius: '16px',
+              background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(168, 85, 247, 0.1))',
+              border: '1px solid rgba(168, 85, 247, 0.3)',
+              boxShadow: '0 0 30px rgba(168, 85, 247, 0.2)',
+              marginBottom: '1rem',
+            }}>
+              <Shield size={32} color="#C084FC" />
             </div>
-            <h1 className="text-3xl font-black text-[var(--bg-color)] uppercase tracking-tighter italic">
-              SECURE <span className="text-[var(--primary)]">AUTHORIZATION</span>
+            <h1 style={{
+              fontFamily: "'Outfit', sans-serif", fontSize: '1.5rem', fontWeight: 900,
+              textTransform: 'uppercase', letterSpacing: '-0.03em', color: '#fff',
+            }}>
+              SECURE <span className="gradient-text">AUTHORIZATION</span>
             </h1>
-            <p className="text-[var(--primary)] font-mono text-[10px] uppercase tracking-[0.3em] mt-2 font-bold">
+            <p style={{
+              fontFamily: "'JetBrains Mono', monospace", fontSize: '0.55rem',
+              color: 'var(--text-dim)', letterSpacing: '0.2em', textTransform: 'uppercase',
+              marginTop: '0.5rem', fontWeight: 700,
+            }}>
               // AEGISNET TACTICAL INTERFACE //
             </p>
           </div>
 
-          <div className="p-8">
+          <div style={{ padding: '2rem' }}>
             {/* Role Selector */}
-            <div className="flex gap-2 mb-8 bg-[var(--bg-color)] p-2 border-2 border-[var(--border-color)]">
-              <button 
-                onClick={() => setRole('admin')}
-                className={`flex-1 py-3 font-black uppercase text-xs transition-all ${
-                  role === 'admin' ? 'bg-[var(--text-main)] text-[var(--bg-color)]' : 'hover:bg-[var(--text-muted)] hover:text-[var(--bg-color)] text-[var(--text-main)]'
-                }`}
-              >
-                SYSTEM_ADMIN
-              </button>
-              <button 
-                onClick={() => setRole('org')}
-                className={`flex-1 py-3 font-black uppercase text-xs transition-all ${
-                  role === 'org' ? 'bg-[var(--text-main)] text-[var(--bg-color)]' : 'hover:bg-[var(--text-muted)] hover:text-[var(--bg-color)] text-[var(--text-main)]'
-                }`}
-              >
-                ORGANIZATION
-              </button>
+            <div style={{
+              display: 'flex', gap: '0.25rem', marginBottom: '2rem',
+              background: 'rgba(5, 5, 16, 0.6)', padding: '0.25rem', borderRadius: '10px',
+              border: '1px solid rgba(168, 85, 247, 0.1)',
+            }}>
+              {['admin', 'org'].map((r) => (
+                <button
+                  key={r}
+                  onClick={() => setRole(r)}
+                  style={{
+                    flex: 1, padding: '0.75rem', borderRadius: '8px',
+                    fontWeight: 800, textTransform: 'uppercase', fontSize: '0.65rem',
+                    letterSpacing: '0.05em', cursor: 'pointer',
+                    border: 'none',
+                    background: role === r ? 'linear-gradient(135deg, var(--neon-violet), var(--neon-purple))' : 'transparent',
+                    color: role === r ? '#fff' : 'var(--text-dim)',
+                    boxShadow: role === r ? '0 0 15px rgba(168, 85, 247, 0.3)' : 'none',
+                    transition: 'all 0.3s ease',
+                  }}
+                >
+                  {r === 'admin' ? 'SYSTEM_ADMIN' : 'ORGANIZATION'}
+                </button>
+              ))}
             </div>
 
-            <form onSubmit={handleLogin} className="space-y-6">
-              <div className="space-y-2">
-                <label className="block font-black uppercase text-xs tracking-widest text-[var(--text-muted)]">CREDENTIAL_EMAIL</label>
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={20} />
-                  <input 
-                    type="email" 
+            <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div>
+                <label style={{
+                  display: 'block', fontWeight: 800, textTransform: 'uppercase',
+                  fontSize: '0.6rem', letterSpacing: '0.15em', color: 'var(--text-dim)',
+                  marginBottom: '0.5rem',
+                }}>CREDENTIAL_EMAIL</label>
+                <div style={{ position: 'relative' }}>
+                  <Mail size={16} color="#3d3d5c" style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }} />
+                  <input
+                    type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-[var(--bg-color)] text-[var(--text-main)] border-4 border-[var(--border-color)] p-4 pl-12 font-bold uppercase text-sm focus:bg-[var(--primary)]/10 focus:border-[var(--primary)] outline-none transition-all"
+                    className="neon-input"
+                    style={{ paddingLeft: '2.75rem', textTransform: 'uppercase', fontSize: '0.8rem' }}
                     placeholder="ENTER_ID..."
                     required
                   />
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="block font-black uppercase text-xs tracking-widest text-[var(--text-muted)]">SECURITY_TOKEN</label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={20} />
-                  <input 
-                    type="password" 
+              <div>
+                <label style={{
+                  display: 'block', fontWeight: 800, textTransform: 'uppercase',
+                  fontSize: '0.6rem', letterSpacing: '0.15em', color: 'var(--text-dim)',
+                  marginBottom: '0.5rem',
+                }}>SECURITY_TOKEN</label>
+                <div style={{ position: 'relative' }}>
+                  <Lock size={16} color="#3d3d5c" style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }} />
+                  <input
+                    type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-[var(--bg-color)] text-[var(--text-main)] border-4 border-[var(--border-color)] p-4 pl-12 font-bold uppercase text-sm focus:bg-[var(--primary)]/10 focus:border-[var(--primary)] outline-none transition-all"
+                    className="neon-input"
+                    style={{ paddingLeft: '2.75rem', fontSize: '0.8rem' }}
                     placeholder="••••••••"
                     required
                   />
@@ -106,38 +161,59 @@ const LoginPage = () => {
               </div>
 
               {error && (
-                <div className="bg-[var(--accent-red)] text-white p-3 border-2 border-[var(--border-color)] flex items-center gap-3 animate-shake">
-                  <AlertTriangle size={18} />
-                  <span className="font-black text-[10px] uppercase tracking-widest">{error}</span>
+                <div style={{
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  border: '1px solid rgba(239, 68, 68, 0.25)',
+                  borderRadius: '10px', padding: '0.75rem',
+                  display: 'flex', alignItems: 'center', gap: '0.75rem',
+                  color: '#f87171',
+                }}>
+                  <AlertTriangle size={16} />
+                  <span style={{ fontWeight: 800, fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{error}</span>
                 </div>
               )}
 
-              <button 
-                type="submit" 
-                className="w-full bg-[var(--primary)] text-[var(--primary-text)] py-5 border-4 border-[var(--border-color)] font-black uppercase text-lg shadow-[6px_6px_0px_0px_var(--shadow-color)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all flex items-center justify-center gap-3 group"
+              <button
+                type="submit"
+                className="neon-btn btn-primary"
+                style={{
+                  width: '100%', padding: '1rem', fontSize: '0.85rem',
+                  borderRadius: '12px', marginTop: '0.5rem',
+                }}
               >
                 INITIATE_SESSION
-                <ChevronRight className="group-hover:translate-x-2 transition-transform" />
+                <ChevronRight size={18} />
               </button>
             </form>
 
-            <div className="mt-8 pt-6 border-t-2 border-[var(--border-color)] flex justify-between items-center opacity-50 text-[var(--text-main)]">
-              <div className="flex items-center gap-2">
-                <Fingerprint size={16} />
-                <span className="font-mono text-[10px] font-bold">BIOMETRIC_READY</span>
+            <div style={{
+              marginTop: '2rem', paddingTop: '1.25rem',
+              borderTop: '1px solid rgba(168, 85, 247, 0.1)',
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+              color: 'var(--text-dim)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Fingerprint size={14} />
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.6rem', fontWeight: 700 }}>BIOMETRIC_READY</span>
               </div>
-              <span className="font-mono text-[10px] font-bold underline cursor-pointer">FORGOT_KEY?</span>
+              <span style={{
+                fontFamily: "'JetBrains Mono', monospace", fontSize: '0.6rem', fontWeight: 700,
+                cursor: 'pointer', textDecoration: 'underline', color: '#C084FC',
+              }}>FORGOT_KEY?</span>
             </div>
           </div>
         </div>
 
-        {/* Tactical Footer Note */}
-        <div className="mt-6 flex items-center justify-center gap-3 opacity-30 group cursor-default text-[var(--text-main)]">
-          <div className="h-[2px] w-8 bg-[var(--text-muted)]" />
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest group-hover:opacity-100 transition-opacity">
+        {/* Footer */}
+        <div style={{
+          marginTop: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          gap: '0.75rem', color: 'var(--text-dim)',
+        }}>
+          <div style={{ height: 1, width: 32, background: 'rgba(168, 85, 247, 0.15)' }} />
+          <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.55rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em' }}>
             DECRYPTING_PACKETS... RSA_2048_ENABLED
           </p>
-          <div className="h-[2px] w-8 bg-[var(--text-muted)]" />
+          <div style={{ height: 1, width: 32, background: 'rgba(168, 85, 247, 0.15)' }} />
         </div>
       </motion.div>
     </div>

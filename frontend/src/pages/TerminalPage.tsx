@@ -10,10 +10,13 @@ import {
   Cpu,
   Search,
   Fingerprint,
-  ChevronRight,
   ExternalLink,
   Activity,
   Lock,
+  Hexagon,
+  Radio,
+  FileCheck,
+  AlertTriangle,
 } from 'lucide-react';
 
 import { useLute } from '../hooks/useLute';
@@ -25,6 +28,7 @@ const TerminalPage = () => {
   const [walletStatus, setWalletStatus] = useState<any>(null);
   const [leagueId, setLeagueId] = useState('AEGIS-PREMIER');
   const [source, setSource] = useState('Official');
+  const [fileName, setFileName] = useState('');
   const { address: userAddress, isConnected } = useLute();
 
   React.useEffect(() => {
@@ -37,7 +41,7 @@ const TerminalPage = () => {
       }
     };
     fetchStatus();
-    const interval = setInterval(fetchStatus, 3000); // Faster polling (3s)
+    const interval = setInterval(fetchStatus, 3000);
     return () => clearInterval(interval);
   }, []);
 
@@ -47,6 +51,7 @@ const TerminalPage = () => {
     setLoading(true);
     setAnalysis(null);
     setProgress(0);
+    setFileName(uploadedFile.name);
 
     const interval = setInterval(() => {
       setProgress((prev) => (prev < 90 ? prev + 15 : prev));
@@ -73,293 +78,438 @@ const TerminalPage = () => {
     }
   };
 
-  const statusText = analysis?.status === 'REJECTED' ? 'IP VIOLATION DETECTED' : 'ASSET AUTHENTICATED';
-  const statusColor = analysis?.status === 'REJECTED' ? '#EF4444' : '#22C55E';
+  const isApproved = analysis?.status !== 'REJECTED';
 
   return (
-    <div className="pt-28 pb-12 px-4 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+    <div className="page-wrapper" style={{ maxWidth: '1100px' }}>
+      {/* ===== HEADER ROW ===== */}
+      <div style={{
+        display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between',
+        alignItems: 'center', marginBottom: '2rem', gap: '1rem',
+      }}>
         <div>
-          <h1 className="text-6xl font-black uppercase leading-tight tracking-tighter">
-            FORENSIC <br />
-            <span className="text-[#FACC15]">TERMINAL</span>
+          <h1 style={{
+            fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(2rem, 4vw, 2.75rem)',
+            fontWeight: 900, textTransform: 'uppercase', lineHeight: 1, letterSpacing: '-0.04em',
+          }}>
+            FORENSIC <span className="gradient-text">TERMINAL</span>
           </h1>
-          <p className="mt-2 text-zinc-500 font-bold uppercase tracking-widest text-sm flex items-center gap-2">
-            <Fingerprint size={16} />
-            SECURE UPLOAD GATEWAY // ASSET TRACKING ACTIVE
+          <p style={{
+            marginTop: '0.375rem', color: 'var(--text-muted)', fontWeight: 700,
+            textTransform: 'uppercase', letterSpacing: '0.12em', fontSize: '0.7rem',
+            display: 'flex', alignItems: 'center', gap: '0.5rem',
+          }}>
+            <Fingerprint size={13} />
+            SECURE UPLOAD & ANALYSIS GATEWAY
           </p>
         </div>
-        <div className="bg-[var(--text-main)] text-[var(--primary)] p-4 border-2 border-[var(--primary)] font-mono text-[10px] uppercase flex flex-col gap-1 min-w-[280px]">
-          <div className="flex items-center gap-3">
-            <div className={`w-2 h-2 ${walletStatus?.node_status === 'connected' ? 'bg-[var(--primary)] animate-pulse' : 'bg-red-500'} rounded-full`} />
-            SYSTEM: {walletStatus?.node_status === 'connected' ? 'OPTIMAL' : 'ERROR'} | ALG_NODE: {walletStatus?.node_status === 'connected' ? 'CONNECTED' : 'OFFLINE'}
-          </div>
-          
+
+        {/* Live status chip */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: '0.75rem',
+          background: 'rgba(10, 10, 30, 0.7)', backdropFilter: 'blur(12px)',
+          border: '1px solid rgba(168, 85, 247, 0.12)', borderRadius: '12px',
+          padding: '0.625rem 1rem', fontSize: '0.6rem',
+          fontFamily: "'JetBrains Mono', monospace", textTransform: 'uppercase',
+          color: 'var(--text-muted)',
+        }}>
+          <div style={{
+            width: 7, height: 7, borderRadius: '50%',
+            background: walletStatus?.node_status === 'connected' ? '#22C55E' : '#EF4444',
+            boxShadow: `0 0 8px ${walletStatus?.node_status === 'connected' ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)'}`,
+          }} />
+          <span>ALG_NODE: {walletStatus?.node_status === 'connected' ? 'LIVE' : 'OFF'}</span>
           {walletStatus && (
-            <div className="mt-2 border-t border-[var(--primary)] border-opacity-30 pt-1">
-              <div className="flex justify-between items-center mb-1">
-                <span>TREASURER: {walletStatus.wallet_address?.substring(0, 8)}...</span>
-                <span className="text-[var(--primary)]">{walletStatus.balance_algo.toFixed(2)} ALGO</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span>USER WALLET: {userAddress?.substring(0, 8)}...</span>
-                <span className={walletStatus.is_aligned ? "text-green-400" : "text-yellow-400"}>
-                  {walletStatus.is_aligned ? "ALIGNED" : "MISALIGNED"}
-                </span>
-              </div>
-            </div>
+            <>
+              <div style={{ width: 1, height: 12, background: 'rgba(168,85,247,0.15)' }} />
+              <span style={{ color: '#C084FC' }}>{walletStatus.balance_algo?.toFixed(2)} ALGO</span>
+            </>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Column: Upload */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="brutalist-card p-0 overflow-hidden">
-            <div className="bg-[var(--text-main)] p-3 flex justify-between items-center text-[var(--bg-color)]">
-              <span className="font-black text-xs tracking-widest">DRAG_DROP_MODULE.EXE</span>
-              <div className="flex gap-1">
-                <div className="w-2 h-2 border border-[var(--bg-color)] opacity-30" />
-                <div className="w-2 h-2 border border-[var(--bg-color)] opacity-30" />
+      {/* ===== MAIN CONTENT: SINGLE COLUMN FLOW ===== */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+
+        {/* STEP 1: CONFIG + UPLOAD — side by side */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* Config panel */}
+          <div className="glass-card-static" style={{ padding: '1.5rem' }}>
+            <p style={{
+              fontWeight: 800, fontSize: '0.6rem', textTransform: 'uppercase',
+              color: '#C084FC', letterSpacing: '0.1em', marginBottom: '1rem',
+              display: 'flex', alignItems: 'center', gap: '0.375rem',
+            }}>
+              <Radio size={11} /> SCAN PARAMETERS
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div>
+                <label style={{
+                  fontSize: '0.55rem', fontWeight: 800, textTransform: 'uppercase',
+                  color: 'var(--text-dim)', letterSpacing: '0.1em', display: 'block', marginBottom: '0.375rem',
+                }}>League / Event ID</label>
+                <input
+                  type="text" value={leagueId}
+                  onChange={(e) => setLeagueId(e.target.value)}
+                  className="neon-input"
+                  style={{ fontSize: '0.75rem', fontFamily: "'JetBrains Mono', monospace", textTransform: 'uppercase', padding: '0.625rem' }}
+                  placeholder="E.G. NBA-WEST"
+                />
+              </div>
+              <div>
+                <label style={{
+                  fontSize: '0.55rem', fontWeight: 800, textTransform: 'uppercase',
+                  color: 'var(--text-dim)', letterSpacing: '0.1em', display: 'block', marginBottom: '0.375rem',
+                }}>Media Source</label>
+                <select
+                  value={source}
+                  onChange={(e) => setSource(e.target.value)}
+                  className="neon-input"
+                  style={{ fontSize: '0.75rem', fontFamily: "'JetBrains Mono', monospace", textTransform: 'uppercase', padding: '0.625rem' }}
+                >
+                  <option value="Official">Official</option>
+                  <option value="Partner">Partner</option>
+                  <option value="Verified">Verified</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+
+              {/* Mini info */}
+              <div style={{
+                marginTop: '0.5rem', padding: '0.75rem', borderRadius: '10px',
+                background: 'rgba(168, 85, 247, 0.05)',
+                border: '1px solid rgba(168, 85, 247, 0.08)',
+                fontSize: '0.6rem', color: 'var(--text-dim)', lineHeight: 1.6,
+              }}>
+                <Lock size={10} style={{ display: 'inline', marginRight: 4 }} />
+                SHA-256 encryption · Real-time Algorand minting
               </div>
             </div>
+          </div>
 
-            <div className="p-6 space-y-4 border-t-2 border-[var(--border-color)] bg-[var(--bg-color)]">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase opacity-50">League Identifier</label>
-                  <input 
-                    type="text" 
-                    value={leagueId}
-                    onChange={(e) => setLeagueId(e.target.value)}
-                    className="w-full bg-[var(--card-bg)] border-2 border-[var(--border-color)] p-2 font-mono text-xs uppercase outline-none focus:border-[var(--primary)]"
-                    placeholder="E.G. NBA-WEST"
-                  />
+          {/* Upload zone — spans 2 cols */}
+          <div className="md:col-span-2 glass-card-static" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <label style={{ flex: 1, display: 'flex', cursor: 'pointer', padding: '2rem' }}>
+              <input type="file" style={{ display: 'none' }} onChange={handleUpload} />
+              <div style={{
+                flex: 1, border: '2px dashed rgba(168, 85, 247, 0.2)',
+                borderRadius: '14px', display: 'flex', flexDirection: 'column',
+                alignItems: 'center', justifyContent: 'center', gap: '1rem',
+                transition: 'all 0.3s ease', padding: '2rem 1rem',
+              }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.borderColor = 'rgba(168, 85, 247, 0.45)';
+                  (e.currentTarget as HTMLElement).style.boxShadow = '0 0 40px rgba(168, 85, 247, 0.08)';
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.borderColor = 'rgba(168, 85, 247, 0.2)';
+                  (e.currentTarget as HTMLElement).style.boxShadow = 'none';
+                }}
+              >
+                <div style={{
+                  background: 'linear-gradient(135deg, rgba(124,58,237,0.25), rgba(168,85,247,0.08))',
+                  border: '1px solid rgba(168,85,247,0.3)',
+                  borderRadius: '16px', padding: '1.25rem',
+                  boxShadow: '0 0 25px rgba(168,85,247,0.15)',
+                }}>
+                  <Upload size={32} color="#C084FC" />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase opacity-50">Media Source</label>
-                  <select 
-                    value={source}
-                    onChange={(e) => setSource(e.target.value)}
-                    className="w-full bg-[var(--card-bg)] border-2 border-[var(--border-color)] p-2 font-mono text-xs uppercase outline-none focus:border-[var(--primary)]"
-                  >
-                    <option value="Official">Official</option>
-                    <option value="Partner">Partner</option>
-                    <option value="Verified">Verified</option>
-                    <option value="Unknown">Unknown</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <label className="block p-8 cursor-pointer hover:opacity-80 transition-opacity group">
-              <input type="file" className="hidden" onChange={handleUpload} />
-              <div className="border-4 border-dashed border-[var(--border-color)] p-12 flex flex-col items-center gap-4 group-hover:border-[var(--primary)] transition-colors">
-                <div className="bg-[var(--primary)] p-4 border-2 border-[var(--border-color)] shadow-[4px_4px_0px_0px_var(--shadow-color)] group-hover:translate-x-[-2px] group-hover:translate-y-[-2px] transition-transform">
-                  <Upload size={32} className="text-[var(--primary-text)]" />
-                </div>
-                <div className="text-center">
-                  <p className="font-black text-xl uppercase italic">Initiate Asset Scan</p>
-                  <p className="text-xs font-bold text-zinc-400 mt-1 uppercase">
-                    Support: JPG, PNG, MP4 (MAX 50MB)
+                <div style={{ textAlign: 'center' }}>
+                  <p style={{
+                    fontWeight: 900, fontSize: '1.1rem', textTransform: 'uppercase',
+                    fontFamily: "'Outfit', sans-serif", color: '#e2e2f0',
+                  }}>
+                    Drop media to analyze
+                  </p>
+                  <p style={{
+                    fontSize: '0.65rem', fontWeight: 600, color: 'var(--text-dim)',
+                    marginTop: '0.375rem', textTransform: 'uppercase',
+                  }}>
+                    JPG · PNG · MP4 · Up to 50MB
                   </p>
                 </div>
               </div>
             </label>
-            <div className="bg-[var(--primary)] p-2 font-black text-[10px] uppercase text-center border-t-2 border-[var(--border-color)] flex items-center justify-center gap-2">
-              <Lock size={12} /> SHA-256 ASSET ENCRYPTION ACTIVE // REAL-TIME MINTING READY
-            </div>
-          </div>
-
-          <AnimatePresence>
-            {loading && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="brutalist-card bg-[var(--secondary)] text-[#fff] p-6"
-              >
-                <div className="flex justify-between items-center mb-4">
-                  <span className="font-black italic flex items-center gap-2 tracking-widest">
-                    <Scan className="animate-spin" size={18} />
-                    DECRYPTING_SIGNAL...
-                  </span>
-                  <span className="font-mono text-xl">{progress}%</span>
-                </div>
-                <div className="w-full h-4 bg-[var(--text-main)] opacity-30 border-2 border-[var(--border-color)] overflow-hidden">
-                  <motion.div
-                    className="h-full bg-[var(--primary)]"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progress}%` }}
-                  />
-                </div>
-                <div className="mt-4 font-mono text-[10px] opacity-70 grid grid-cols-2 gap-2 uppercase">
-                  <span>{'>'} Running checksum...</span>
-                  <span>{'>'} Analyzing metadata...</span>
-                  <span>{'>'} Contacting auditor...</span>
-                  <span>{'>'} Verifying IP...</span>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <div className="brutalist-card p-6">
-            <h3 className="font-black uppercase mb-4 flex items-center gap-2">
-              <ShieldAlert size={20} className="text-[var(--accent-red)]" />
-              Forensic Protocols
-            </h3>
-            <ul className="space-y-3 font-bold text-sm uppercase tracking-tight">
-              <li className="flex gap-3">
-                <ChevronRight className="text-[#FACC15] shrink-0" size={16} />
-                AI-Powered Fingerprint Matching (Watchtower-v4)
-              </li>
-              <li className="flex gap-3">
-                <ChevronRight className="text-[#FACC15] shrink-0" size={16} />
-                Decentralized Truth Verification (Auditor Consensus)
-              </li>
-              <li className="flex gap-3">
-                <ChevronRight className="text-[#FACC15] shrink-0" size={16} />
-                Real-time Algorand Asset Registration
-              </li>
-            </ul>
           </div>
         </div>
 
-        {/* Right Column: Results Console */}
-        <div className="lg:col-span-7">
-          <div className="brutalist-card min-h-[500px] border-4 p-0">
-            <div className="bg-[var(--text-main)] p-4 flex items-center justify-between text-[var(--bg-color)]">
-              <div className="flex gap-2">
-                <div className="w-3 h-3 bg-[var(--accent-red)] rounded-full" />
-                <div className="w-3 h-3 bg-[var(--primary)] rounded-full" />
-                <div className="w-3 h-3 bg-[var(--accent-green)] rounded-full" />
+        {/* ===== LOADING PHASE ===== */}
+        <AnimatePresence>
+          {loading && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="glass-card-static"
+              style={{ padding: '1.5rem', overflow: 'hidden' }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <Scan className="animate-spin" size={16} color="#C084FC" />
+                  <span style={{ fontWeight: 900, fontSize: '0.8rem', color: '#C084FC', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                    ANALYZING: {fileName}
+                  </span>
+                </div>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '1.25rem', color: '#C084FC', fontWeight: 700 }}>
+                  {progress}%
+                </span>
               </div>
-              <span className="font-mono text-[10px] uppercase tracking-widest">
-                OUTPUT_LOGS // SESSION: {new Date().toLocaleTimeString()}
-              </span>
-            </div>
 
-            <div className="p-8">
-              {!analysis && !loading && (
-                <div className="h-[400px] flex flex-col items-center justify-center text-zinc-300">
-                  <div className="border-4 border-zinc-100 p-12 rounded-full mb-6">
-                    <Cpu size={80} />
+              {/* Progress bar */}
+              <div style={{
+                width: '100%', height: '4px', borderRadius: '2px',
+                background: 'rgba(168, 85, 247, 0.1)', overflow: 'hidden',
+              }}>
+                <motion.div
+                  style={{
+                    height: '100%', borderRadius: '2px',
+                    background: 'linear-gradient(90deg, var(--neon-violet), var(--neon-purple), var(--neon-cyan))',
+                    boxShadow: '0 0 12px rgba(168, 85, 247, 0.5)',
+                  }}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progress}%` }}
+                />
+              </div>
+
+              {/* Pipeline stages */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3" style={{ marginTop: '1.25rem' }}>
+                {[
+                  { label: 'HASHING', icon: Hexagon, done: progress > 20 },
+                  { label: 'WATCHTOWER', icon: Search, done: progress > 45 },
+                  { label: 'AUDITOR', icon: ShieldCheck, done: progress > 70 },
+                  { label: 'MINTING', icon: Database, done: progress > 90 },
+                ].map((stage, i) => (
+                  <div key={i} style={{
+                    display: 'flex', alignItems: 'center', gap: '0.5rem',
+                    padding: '0.625rem 0.75rem', borderRadius: '10px',
+                    background: stage.done ? 'rgba(34, 197, 94, 0.08)' : 'rgba(168, 85, 247, 0.04)',
+                    border: `1px solid ${stage.done ? 'rgba(34,197,94,0.2)' : 'rgba(168,85,247,0.08)'}`,
+                    transition: 'all 0.3s ease',
+                  }}>
+                    <stage.icon size={13} color={stage.done ? '#4ade80' : '#3d3d5c'} />
+                    <span style={{
+                      fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                      color: stage.done ? '#4ade80' : 'var(--text-dim)',
+                    }}>
+                      {stage.label}
+                    </span>
                   </div>
-                  <p className="font-black text-2xl uppercase tracking-tighter text-zinc-400">
-                    Waiting for forensic data...
-                  </p>
-                  <p className="text-xs font-bold uppercase mt-2 tracking-widest">
-                    Upload a file to begin the verification sequence
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ===== RESULTS ===== */}
+        <AnimatePresence>
+          {analysis && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}
+            >
+              {/* Verdict Banner */}
+              <div style={{
+                borderRadius: '16px', padding: '1.75rem',
+                background: isApproved
+                  ? 'linear-gradient(135deg, rgba(34,197,94,0.08), rgba(6,182,212,0.04))'
+                  : 'linear-gradient(135deg, rgba(239,68,68,0.08), rgba(168,85,247,0.04))',
+                border: `1px solid ${isApproved ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)'}`,
+                display: 'flex', alignItems: 'center', gap: '1.5rem',
+                flexWrap: 'wrap',
+              }}>
+                <div style={{
+                  padding: '1rem', borderRadius: '14px',
+                  background: isApproved ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)',
+                  border: `1px solid ${isApproved ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)'}`,
+                  boxShadow: isApproved ? '0 0 20px rgba(34,197,94,0.15)' : '0 0 20px rgba(239,68,68,0.15)',
+                }}>
+                  {isApproved
+                    ? <ShieldCheck size={36} color="#4ade80" />
+                    : <ShieldAlert size={36} color="#f87171" />
+                  }
+                </div>
+                <div style={{ flex: 1, minWidth: '200px' }}>
+                  <h2 style={{
+                    fontFamily: "'Outfit', sans-serif", fontSize: '1.5rem', fontWeight: 900,
+                    textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: 1.1,
+                    color: isApproved ? '#4ade80' : '#f87171',
+                  }}>
+                    {isApproved ? 'ASSET AUTHENTICATED' : 'IP VIOLATION DETECTED'}
+                  </h2>
+                  <p style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: '0.25rem' }}>
+                    Trust Score: {(analysis.trust_score * 100).toFixed(1)}% · Status ID: {analysis.blockchain?.asset_id ?? 'N/A'}
                   </p>
                 </div>
-              )}
+                <span className={isApproved ? 'badge-verified' : 'badge-flagged'}>
+                  {isApproved ? <FileCheck size={10} /> : <AlertTriangle size={10} />}
+                  {isApproved ? 'VERIFIED' : 'FLAGGED'}
+                </span>
+              </div>
 
-              {analysis && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="space-y-8"
-                >
-                  {/* Status Banner */}
-                  <div className="flex items-center gap-6 p-6 border-4 border-[var(--border-color)] bg-[var(--card-bg)] relative overflow-hidden">
-                    <div
-                      className="absolute top-0 right-0 w-32 h-32 flex items-center justify-center translate-x-12 -translate-y-3 rotate-12"
-                      style={{ backgroundColor: statusColor }}
-                    >
-                      <span className="text-white font-black text-xs uppercase -rotate-12 tracking-tighter">
-                        VERIFIED
+              {/* Detail cards row */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Evidence */}
+                <div className="glass-card-static" style={{ padding: '1.25rem' }}>
+                  <p style={{ fontSize: '0.6rem', fontWeight: 800, color: '#C084FC', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.625rem' }}>
+                    🔍 WATCHTOWER ANALYSIS
+                  </p>
+                  <p style={{
+                    fontFamily: "'JetBrains Mono', monospace", fontSize: '0.7rem',
+                    color: 'var(--text-muted)', lineHeight: 1.7, fontStyle: 'italic',
+                  }}>
+                    "{analysis.watchtower?.reasoning || 'No reasoning provided'}"
+                  </p>
+                  <div style={{ marginTop: '0.75rem', display: 'flex', gap: '0.5rem' }}>
+                    <span style={{
+                      fontSize: '0.55rem', fontWeight: 800, textTransform: 'uppercase',
+                      padding: '0.2rem 0.5rem', borderRadius: '6px',
+                      background: analysis.watchtower?.tamper_flag ? 'rgba(239,68,68,0.12)' : 'rgba(34,197,94,0.12)',
+                      color: analysis.watchtower?.tamper_flag ? '#f87171' : '#4ade80',
+                      border: `1px solid ${analysis.watchtower?.tamper_flag ? 'rgba(239,68,68,0.2)' : 'rgba(34,197,94,0.2)'}`,
+                    }}>
+                      TAMPER: {analysis.watchtower?.tamper_flag ? 'YES' : 'NO'}
+                    </span>
+                    <span style={{
+                      fontSize: '0.55rem', fontWeight: 800, textTransform: 'uppercase',
+                      padding: '0.2rem 0.5rem', borderRadius: '6px',
+                      background: 'rgba(168,85,247,0.1)',
+                      color: '#C084FC',
+                      border: '1px solid rgba(168,85,247,0.2)',
+                    }}>
+                      AUTH: {((analysis.watchtower?.authenticity_score || 0) * 100).toFixed(0)}%
+                    </span>
+                  </div>
+                </div>
+
+                {/* Auditor */}
+                <div className="glass-card-static" style={{ padding: '1.25rem' }}>
+                  <p style={{ fontSize: '0.6rem', fontWeight: 800, color: '#06B6D4', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.625rem' }}>
+                    ⚖️ AUDITOR VERDICT
+                  </p>
+                  <p style={{
+                    fontFamily: "'JetBrains Mono', monospace", fontSize: '0.7rem',
+                    color: 'var(--text-muted)', lineHeight: 1.7, fontStyle: 'italic',
+                  }}>
+                    "{analysis.auditor?.reasoning || 'Consensus validated.'}"
+                  </p>
+                  <div style={{ marginTop: '0.75rem' }}>
+                    <span style={{
+                      fontSize: '0.55rem', fontWeight: 800, textTransform: 'uppercase',
+                      padding: '0.2rem 0.5rem', borderRadius: '6px',
+                      background: analysis.auditor?.status === 'verified' ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)',
+                      color: analysis.auditor?.status === 'verified' ? '#4ade80' : '#f87171',
+                      border: `1px solid ${analysis.auditor?.status === 'verified' ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)'}`,
+                    }}>
+                      VOTE: {analysis.auditor?.status === 'verified' ? 'APPROVE' : 'FLAG'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Blockchain */}
+                <div className="glass-card-static" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                  <div>
+                    <p style={{ fontSize: '0.6rem', fontWeight: 800, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.625rem' }}>
+                      ⛓️ BLOCKCHAIN RECEIPT
+                    </p>
+                    <p style={{
+                      fontFamily: "'JetBrains Mono', monospace", fontSize: '0.6rem',
+                      color: 'var(--text-dim)', wordBreak: 'break-all', lineHeight: 1.5,
+                    }}>
+                      {analysis.blockchain?.tx_hash ?? 'N/A'}
+                    </p>
+                  </div>
+                  <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+                      <Database size={11} color="#C084FC" />
+                      <span style={{ fontSize: '0.55rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-dim)' }}>
+                        {analysis.blockchain?.method === 'signed_hash' ? 'MongoDB' : 'Algorand'}
                       </span>
                     </div>
-                    <div
-                      className="p-4 border-4 border-[var(--border-color)] shadow-[4px_4px_0px_0px_var(--shadow-color)]"
-                      style={{ backgroundColor: statusColor }}
-                    >
-                      {analysis.status === 'REJECTED' ? (
-                        <ShieldAlert size={48} className="text-white" />
-                      ) : (
-                        <ShieldCheck size={48} className="text-white" />
-                      )}
-                    </div>
-                    <div>
-                      <h2 className="text-4xl font-black uppercase leading-none tracking-tighter">
-                        {statusText}
-                      </h2>
-                      <p className="font-bold text-xs uppercase tracking-widest mt-1 opacity-60">
-                        Status ID: {analysis.blockchain?.asset_id ?? 'UNKNOWN'}
-                      </p>
-                    </div>
+                    {analysis.blockchain?.explorer_url && (
+                      <a
+                        href={analysis.blockchain.explorer_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="neon-btn btn-primary"
+                        style={{ fontSize: '0.5rem', padding: '0.25rem 0.5rem', borderRadius: '6px', textDecoration: 'none' }}
+                      >
+                        EXPLORER <ExternalLink size={9} />
+                      </a>
+                    )}
                   </div>
+                </div>
+              </div>
 
-                  {/* Details Cards */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 bg-[var(--text-main)] text-[var(--bg-color)] border-2 border-[var(--border-color)]">
-                      <p className="text-[10px] font-black uppercase text-[var(--primary)] mb-2 tracking-widest">
-                        Primary Evidence
-                      </p>
-                      <p className="font-mono text-[11px] leading-relaxed uppercase italic">
-                        &quot;{analysis.watchtower?.reasoning || 'No reasoning provided'}&quot;
-                      </p>
-                    </div>
-                    <div className="p-4 bg-[var(--card-bg)] border-2 border-[var(--border-color)] shadow-[4px_4px_0px_0px_var(--shadow-color)] flex flex-col justify-between">
-                      <div>
-                        <p className="text-[10px] font-black uppercase text-zinc-400 mb-2 tracking-widest">
-                          {analysis.blockchain?.method === 'signed_hash' ? 'Cryptographic Proof Hash' : 'Algorand TX Hash'}
-                        </p>
-                        <p className="font-mono text-[10px] break-all leading-none text-zinc-800 font-bold">
-                          {analysis.blockchain?.tx_hash ?? 'N/A'}
-                        </p>
-                      </div>
-                      <div className="mt-4 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <Database size={14} className="text-[#FACC15]" />
-                          <span className="text-[10px] font-black uppercase">
-                            {analysis.blockchain?.method === 'signed_hash' ? 'Stored on MongoDB (Fallback)' : 'Stored on Algorand Testnet'}
-                          </span>
-                        </div>
-                        {analysis.blockchain?.explorer_url && (
-                          <a 
-                            href={analysis.blockchain.explorer_url} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-[10px] font-black uppercase bg-[var(--primary)] px-2 py-1 border border-black hover:bg-black hover:text-[var(--primary)] transition-colors flex items-center gap-1"
-                          >
-                            VIEW ON LORA <ExternalLink size={10} />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+              {/* Console log */}
+              <div className="glass-card-static" style={{ overflow: 'hidden' }}>
+                <div style={{
+                  padding: '0.75rem 1.25rem',
+                  borderBottom: '1px solid rgba(168,85,247,0.08)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                }}>
+                  <span style={{ fontSize: '0.65rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+                    <Activity size={12} /> EXECUTION LOG
+                  </span>
+                  <span style={{ fontSize: '0.55rem', fontFamily: "'JetBrains Mono', monospace", color: 'var(--text-dim)' }}>
+                    {new Date().toLocaleTimeString()}
+                  </span>
+                </div>
+                <div style={{
+                  padding: '1rem 1.25rem',
+                  fontFamily: "'JetBrains Mono', monospace", fontSize: '0.65rem',
+                  maxHeight: '7rem', overflowY: 'auto',
+                  background: 'rgba(5, 5, 16, 0.5)',
+                }}>
+                  <p style={{ opacity: 0.35, marginBottom: '0.25rem' }}>[{new Date().toISOString()}] INIT_SCAN...</p>
+                  <p style={{ color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
+                    {'>'} WATCHTOWER: {analysis.watchtower?.violation_type || 'None'} — score {analysis.watchtower?.authenticity_score?.toFixed(2)}
+                  </p>
+                  <p style={{ color: '#C084FC', marginBottom: '0.25rem', fontWeight: 700 }}>
+                    {'>'} AUDITOR: {analysis.auditor?.status?.toUpperCase()} — confidence {analysis.auditor?.verified_score?.toFixed(2)}
+                  </p>
+                  <p style={{ color: '#06B6D4', fontWeight: 700 }}>
+                    {'>'} TREASURER: {analysis.blockchain?.method === 'on_chain' ? 'ASA MINTED' : 'HASH SIGNED'} ✓
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-                  {/* Console Log */}
-                  <div className="border-t-2 border-[var(--border-color)] pt-6">
-                    <p className="text-xs font-black uppercase mb-4 flex items-center gap-2">
-                      <Search size={16} />
-                      Detailed Consensus Report
-                    </p>
-                    <div className="bg-[var(--card-bg)] p-4 border-2 border-[var(--border-color)] font-mono text-[11px] h-32 overflow-y-auto">
-                      <p className="opacity-60 mb-1">
-                        [{new Date().toISOString()}] INITIALIZING_AUDIT...
-                      </p>
-                      <p className="text-zinc-600 mb-1">
-                        {'>>'} WATCHTOWER ANALYSIS: {analysis.watchtower?.reasoning || 'No analysis available'}
-                      </p>
-                      <p className="text-[#78350F] mb-1 font-bold">
-                        {'>>'} AUDITOR_VOTE: {analysis.auditor?.status === 'flagged' ? 'FLAG' : 'APPROVE'}
-                      </p>
-                      <p className="text-[#FACC15] font-bold">
-                        {'>>'} MINTING_ASA_ID: SUCCESS
-                      </p>
-                      <p className="text-zinc-400 mt-2 cursor-pointer hover:underline">
-                        _CLICK TO VIEW FULL TRACE_
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
+        {/* Empty state */}
+        {!analysis && !loading && (
+          <div className="glass-card-static" style={{
+            padding: '4rem 2rem',
+            display: 'flex', flexDirection: 'column', alignItems: 'center',
+            justifyContent: 'center', textAlign: 'center',
+          }}>
+            <div style={{
+              width: 100, height: 100, borderRadius: '50%',
+              border: '2px solid rgba(168, 85, 247, 0.12)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              marginBottom: '1.5rem',
+              boxShadow: '0 0 40px rgba(168, 85, 247, 0.05)',
+            }}>
+              <Cpu size={40} color="#3d3d5c" />
             </div>
+            <p style={{
+              fontWeight: 900, fontSize: '1rem', textTransform: 'uppercase',
+              letterSpacing: '-0.01em', color: 'var(--text-dim)',
+              fontFamily: "'Outfit', sans-serif",
+            }}>
+              Awaiting forensic data
+            </p>
+            <p style={{
+              fontSize: '0.7rem', fontWeight: 500, color: 'var(--text-dim)',
+              marginTop: '0.375rem', maxWidth: '320px', lineHeight: 1.6,
+            }}>
+              Upload a media file above to begin the AI verification and blockchain minting pipeline.
+            </p>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

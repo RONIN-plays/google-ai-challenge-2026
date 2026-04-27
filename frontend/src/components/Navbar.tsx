@@ -1,40 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Shield, LayoutDashboard, Terminal, LogOut, Settings, Wallet, Activity, Moon, Sun, CheckCircle2 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Shield, LayoutDashboard, Terminal, LogOut, Settings, Wallet, Activity, CheckCircle2, Home } from 'lucide-react';
 import { useLute } from '../hooks/useLute';
 
 const Navbar = () => {
   const location = useLocation();
   const userRole = localStorage.getItem('user_role');
-  const [isDark, setIsDark] = useState(false);
   const { address, isConnecting, connect, disconnect, isConnected } = useLute();
 
-  useEffect(() => {
-    const isDarkMode = localStorage.getItem('theme') === 'dark';
-    setIsDark(isDarkMode);
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    const newTheme = !isDark;
-    setIsDark(newTheme);
-    if (newTheme) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  };
-
   const navItems = [
-    { name: 'TERMINAL', path: '/', icon: Terminal },
-    { name: 'WORKFLOW', path: '/workflow', icon: Activity },
+    { name: 'HOME', path: '/', icon: Home },
+    { name: 'TERMINAL', path: '/terminal', icon: Terminal },
     ...(userRole === 'admin' ? [{ name: 'AUDIT HUB', path: '/admin', icon: LayoutDashboard }] : []),
     ...(userRole === 'org' ? [{ name: 'ORG PORTAL', path: '/org', icon: Settings }] : []),
   ];
@@ -55,82 +31,162 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 p-4">
-      <div className="max-w-7xl mx-auto flex justify-between items-center bg-[var(--card-bg)] border-4 border-[var(--border-color)] p-3 shadow-[6px_6px_0px_0px_var(--shadow-color)] transition-colors duration-300">
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="bg-[var(--text-main)] p-2 border-2 border-[var(--border-color)] group-hover:bg-[var(--primary)] transition-colors duration-300">
-            <Shield className="text-[var(--bg-color)] group-hover:text-[var(--text-main)]" size={28} />
+    <nav style={{
+      position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
+      padding: '0.75rem 1rem',
+    }}>
+      <div style={{
+        maxWidth: '1280px',
+        margin: '0 auto',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        background: 'rgba(10, 10, 25, 0.8)',
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+        border: '1px solid rgba(168, 85, 247, 0.12)',
+        borderRadius: '16px',
+        padding: '0.625rem 1.25rem',
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+      }}>
+        {/* Logo */}
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}>
+          <div style={{
+            background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(168, 85, 247, 0.1))',
+            border: '1px solid rgba(168, 85, 247, 0.3)',
+            borderRadius: '10px',
+            padding: '0.5rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 0 15px rgba(168, 85, 247, 0.2)',
+          }}>
+            <Shield size={24} color="#C084FC" />
           </div>
           <div>
-            <span className="block text-2xl font-black uppercase leading-none tracking-tighter text-[var(--text-main)]">AEGIS<span className="text-[var(--primary)]">NET</span></span>
-            <span className="block text-[10px] font-bold text-gray-500 uppercase tracking-widest">Forensic Defense v2.0</span>
+            <span style={{
+              display: 'block', fontSize: '1.25rem', fontWeight: 900,
+              fontFamily: "'Outfit', sans-serif", letterSpacing: '-0.03em',
+              lineHeight: 1, color: '#fff',
+            }}>
+              AEGIS<span style={{
+                background: 'linear-gradient(135deg, #C084FC, #06B6D4)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}>NET</span>
+            </span>
+            <span style={{
+              display: 'block', fontSize: '0.55rem', fontWeight: 700,
+              color: '#6b6b8d', letterSpacing: '0.15em', textTransform: 'uppercase',
+            }}>
+              Forensic Defense v2.0
+            </span>
           </div>
         </Link>
 
-        <div className="flex items-center gap-6">
-          <div className="hidden md:flex items-center gap-2">
-            {navItems.map((item) => (
-              <Link 
-                key={item.path}
-                to={item.path} 
-                className={`flex items-center gap-2 px-4 py-2 font-black text-sm uppercase transition-all border-2 text-[var(--text-main)] ${
-                  location.pathname === item.path 
-                    ? 'bg-[var(--primary)] border-[var(--border-color)] shadow-[3px_3px_0px_0px_var(--shadow-color)] translate-x-[-2px] translate-y-[-2px] text-[var(--primary-text)]' 
-                    : 'border-transparent hover:bg-[var(--text-main)] hover:text-[var(--bg-color)] hover:border-[var(--border-color)]'
-                }`}
-              >
-                <item.icon size={18} />
-                {item.name}
-              </Link>
-            ))}
+        {/* Nav + Actions */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          {/* Nav Links */}
+          <div className="hidden md:flex" style={{ alignItems: 'center', gap: '0.25rem' }}>
+            {navItems.map((item) => {
+              const isActive = location.pathname === item.path;
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '0.5rem',
+                    padding: '0.5rem 1rem', borderRadius: '10px',
+                    fontWeight: 800, fontSize: '0.7rem', textTransform: 'uppercase',
+                    letterSpacing: '0.05em', textDecoration: 'none',
+                    transition: 'all 0.3s ease',
+                    background: isActive ? 'rgba(168, 85, 247, 0.15)' : 'transparent',
+                    color: isActive ? '#C084FC' : '#6b6b8d',
+                    border: isActive ? '1px solid rgba(168, 85, 247, 0.3)' : '1px solid transparent',
+                    boxShadow: isActive ? '0 0 15px rgba(168, 85, 247, 0.15)' : 'none',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) {
+                      (e.currentTarget as HTMLElement).style.color = '#C084FC';
+                      (e.currentTarget as HTMLElement).style.background = 'rgba(168, 85, 247, 0.08)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) {
+                      (e.currentTarget as HTMLElement).style.color = '#6b6b8d';
+                      (e.currentTarget as HTMLElement).style.background = 'transparent';
+                    }
+                  }}
+                >
+                  <item.icon size={16} />
+                  {item.name}
+                </Link>
+              );
+            })}
           </div>
 
-          <div className="h-8 w-1 bg-[var(--text-main)] opacity-10 mx-2" />
+          {/* Divider */}
+          <div style={{ width: '1px', height: '24px', background: 'rgba(168, 85, 247, 0.15)', margin: '0 0.5rem' }} />
 
-          <button 
-            onClick={toggleTheme}
-            className="p-2 border-2 border-[var(--border-color)] text-[var(--text-main)] hover:bg-[var(--primary)] hover:text-[var(--primary-text)] transition-colors shadow-[3px_3px_0px_0px_var(--shadow-color)] hover:translate-x-[-2px] hover:translate-y-[-2px]"
-            title="Toggle Theme"
-          >
-            {isDark ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-
+          {/* Auth area */}
           {userRole ? (
-            <div className="flex items-center gap-4">
-              <button 
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <button
                 onClick={handleWalletAction}
                 disabled={isConnecting}
-                className={`hidden lg:flex items-center gap-2 px-4 py-2 border-2 border-[var(--border-color)] font-black text-xs uppercase shadow-[3px_3px_0px_0px_var(--shadow-color)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all ${
-                  isConnected 
-                    ? 'bg-[var(--accent-green)] text-white' 
-                    : 'bg-[var(--secondary)] text-white'
-                }`}
+                className="hidden lg:flex"
+                style={{
+                  alignItems: 'center', gap: '0.5rem',
+                  padding: '0.5rem 1rem', borderRadius: '10px',
+                  fontWeight: 800, fontSize: '0.65rem', textTransform: 'uppercase',
+                  letterSpacing: '0.05em', cursor: 'pointer',
+                  background: isConnected ? 'rgba(34, 197, 94, 0.15)' : 'rgba(168, 85, 247, 0.1)',
+                  color: isConnected ? '#4ade80' : '#C084FC',
+                  border: `1px solid ${isConnected ? 'rgba(34, 197, 94, 0.3)' : 'rgba(168, 85, 247, 0.25)'}`,
+                  transition: 'all 0.3s ease',
+                }}
               >
                 {isConnecting ? (
-                  <Activity className="animate-spin" size={16} />
+                  <Activity className="animate-spin" size={14} />
                 ) : isConnected ? (
-                  <CheckCircle2 size={16} />
+                  <CheckCircle2 size={14} />
                 ) : (
-                  <Wallet size={16} />
+                  <Wallet size={14} />
                 )}
-                {isConnecting 
-                  ? 'CONNECTING...' 
-                  : isConnected 
-                    ? `${address?.substring(0, 6)}...${address?.substring(address.length - 4)}` 
+                {isConnecting
+                  ? 'CONNECTING...'
+                  : isConnected
+                    ? `${address?.substring(0, 6)}...${address?.substring(address!.length - 4)}`
                     : 'LUTE WALLET'}
               </button>
-              <button 
+              <button
                 onClick={handleLogout}
-                className="bg-[#EF4444] text-white p-2 border-2 border-[var(--border-color)] shadow-[3px_3px_0px_0px_var(--shadow-color)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all"
                 title="LOGOUT"
+                style={{
+                  padding: '0.5rem', borderRadius: '10px',
+                  background: 'rgba(239, 68, 68, 0.12)',
+                  border: '1px solid rgba(239, 68, 68, 0.25)',
+                  color: '#f87171', cursor: 'pointer',
+                  transition: 'all 0.3s ease',
+                  display: 'flex', alignItems: 'center',
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.background = 'rgba(239, 68, 68, 0.25)';
+                  (e.currentTarget as HTMLElement).style.boxShadow = '0 0 15px rgba(239, 68, 68, 0.3)';
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.background = 'rgba(239, 68, 68, 0.12)';
+                  (e.currentTarget as HTMLElement).style.boxShadow = 'none';
+                }}
               >
-                <LogOut size={20} />
+                <LogOut size={18} />
               </button>
             </div>
           ) : (
-            <Link 
-              to="/login" 
-              className="bg-[var(--primary)] text-[var(--primary-text)] px-6 py-2 border-4 border-[var(--border-color)] font-black uppercase text-sm shadow-[4px_4px_0px_0px_var(--shadow-color)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all"
+            <Link
+              to="/login"
+              className="neon-btn btn-primary"
+              style={{ fontSize: '0.7rem', padding: '0.5rem 1.25rem', textDecoration: 'none' }}
             >
               AUTHORIZE ACCESS
             </Link>
@@ -142,4 +198,3 @@ const Navbar = () => {
 };
 
 export default Navbar;
-
