@@ -6,7 +6,6 @@ import {
   BrainCircuit,
   ShieldCheck,
   Link2,
-  Terminal,
   Upload,
   Zap,
   ArrowRight,
@@ -151,19 +150,8 @@ const WorkflowPage = () => {
             {/* CTA Buttons */}
             <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
               <Link
-                to="/terminal"
-                className="neon-btn btn-primary"
-                style={{
-                  fontSize: '0.85rem', padding: '1rem 2rem',
-                  textDecoration: 'none', borderRadius: '14px',
-                }}
-              >
-                <Terminal size={18} />
-                OPEN TERMINAL
-              </Link>
-              <Link
                 to="/login"
-                className="neon-btn btn-secondary"
+                className="neon-btn btn-primary"
                 style={{
                   fontSize: '0.85rem', padding: '1rem 2rem',
                   textDecoration: 'none', borderRadius: '14px',
@@ -403,15 +391,15 @@ const WorkflowPage = () => {
             and mint immutable proof of ownership on the Algorand blockchain.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <Link
-              to="/terminal"
-              className="neon-btn btn-primary"
-              style={{ fontSize: '0.85rem', padding: '1rem 2rem', textDecoration: 'none', borderRadius: '14px' }}
-            >
-              <Terminal size={18} />
-              LAUNCH TERMINAL
-              <ArrowRight size={16} />
-            </Link>
+              <Link
+                to="/login"
+                className="neon-btn btn-primary"
+                style={{ fontSize: '0.85rem', padding: '1rem 2rem', textDecoration: 'none', borderRadius: '14px' }}
+              >
+                <Upload size={18} />
+                REGISTER & LOGIN
+                <ArrowRight size={16} />
+              </Link>
           </div>
         </motion.div>
       </section>

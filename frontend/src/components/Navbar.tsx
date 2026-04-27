@@ -2,6 +2,8 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Shield, LayoutDashboard, Terminal, LogOut, Settings, Wallet, Activity, CheckCircle2, Home } from 'lucide-react';
 import { useLute } from '../hooks/useLute';
+import { auth } from '../firebase';
+import { signOut } from 'firebase/auth';
 
 const Navbar = () => {
   const location = useLocation();
@@ -10,14 +12,19 @@ const Navbar = () => {
 
   const navItems = [
     { name: 'HOME', path: '/', icon: Home },
-    { name: 'TERMINAL', path: '/terminal', icon: Terminal },
+    ...(userRole ? [{ name: 'TERMINAL', path: '/terminal', icon: Terminal }] : []),
     ...(userRole === 'admin' ? [{ name: 'AUDIT HUB', path: '/admin', icon: LayoutDashboard }] : []),
     ...(userRole === 'org' ? [{ name: 'ORG PORTAL', path: '/org', icon: Settings }] : []),
   ];
 
-  const handleLogout = () => {
-    localStorage.removeItem('user_role');
-    window.location.href = '/login';
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      localStorage.removeItem('user_role');
+      window.location.href = '/login';
+    } catch (error) {
+      console.error('Error signing out', error);
+    }
   };
 
   const handleWalletAction = () => {

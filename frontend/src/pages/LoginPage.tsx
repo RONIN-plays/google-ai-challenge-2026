@@ -2,27 +2,44 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, Lock, Mail, ChevronRight, AlertTriangle, Fingerprint } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { auth } from '../firebase';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('admin');
+  const [isRegister, setIsRegister] = useState(false);
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setIsLoading(true);
 
-    // Mock Authentication
-    if (role === 'admin' && email === 'admin@aegis.net' && password === 'admin123') {
-      localStorage.setItem('user_role', 'admin');
-      navigate('/admin');
-    } else if (role === 'org' && email === 'org@fifa.com' && password === 'org123') {
-      localStorage.setItem('user_role', 'org');
-      navigate('/');
-    } else {
-      setError('AUTHORIZATION_FAILURE: INVALID_CREDENTIALS');
+    try {
+      if (isRegister) {
+        await createUserWithEmailAndPassword(auth, email, password);
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
+      
+      // Save role for frontend routing guards
+      localStorage.setItem('user_role', role);
+      navigate(role === 'admin' ? '/admin' : '/');
+      
+    } catch (err: any) {
+      console.error("Firebase auth error:", err);
+      // Clean up Firebase error messages for display
+      let errorMessage = 'AUTHORIZATION_FAILURE: INVALID_CREDENTIALS';
+      if (err.code === 'auth/email-already-in-use') errorMessage = 'REGISTRATION_FAILURE: EMAIL_IN_USE';
+      if (err.code === 'auth/weak-password') errorMessage = 'SECURITY_ALERT: WEAK_PASSWORD (MIN 6 CHARS)';
+      if (err.code === 'auth/invalid-email') errorMessage = 'FORMAT_ERROR: INVALID_EMAIL';
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -81,7 +98,7 @@ const LoginPage = () => {
               fontFamily: "'Outfit', sans-serif", fontSize: '1.5rem', fontWeight: 900,
               textTransform: 'uppercase', letterSpacing: '-0.03em', color: '#fff',
             }}>
-              SECURE <span className="gradient-text">AUTHORIZATION</span>
+              SECURE <span className="gradient-text">{isRegister ? 'REGISTRATION' : 'AUTHORIZATION'}</span>
             </h1>
             <p style={{
               fontFamily: "'JetBrains Mono', monospace", fontSize: '0.55rem',
@@ -119,7 +136,7 @@ const LoginPage = () => {
               ))}
             </div>
 
-            <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <form onSubmit={handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
                 <label style={{
                   display: 'block', fontWeight: 800, textTransform: 'uppercase',
@@ -133,7 +150,7 @@ const LoginPage = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="neon-input"
-                    style={{ paddingLeft: '2.75rem', textTransform: 'uppercase', fontSize: '0.8rem' }}
+                    style={{ paddingLeft: '2.75rem', fontSize: '0.8rem' }}
                     placeholder="ENTER_ID..."
                     required
                   />
@@ -175,14 +192,17 @@ const LoginPage = () => {
 
               <button
                 type="submit"
+                disabled={isLoading}
                 className="neon-btn btn-primary"
                 style={{
                   width: '100%', padding: '1rem', fontSize: '0.85rem',
                   borderRadius: '12px', marginTop: '0.5rem',
+                  opacity: isLoading ? 0.7 : 1,
+                  cursor: isLoading ? 'not-allowed' : 'pointer'
                 }}
               >
-                INITIATE_SESSION
-                <ChevronRight size={18} />
+                {isLoading ? 'PROCESSING...' : (isRegister ? 'CREATE_ACCOUNT' : 'INITIATE_SESSION')}
+                {!isLoading && <ChevronRight size={18} />}
               </button>
             </form>
 
@@ -196,10 +216,14 @@ const LoginPage = () => {
                 <Fingerprint size={14} />
                 <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.6rem', fontWeight: 700 }}>BIOMETRIC_READY</span>
               </div>
-              <span style={{
+              <span 
+                onClick={() => setIsRegister(!isRegister)}
+                style={{
                 fontFamily: "'JetBrains Mono', monospace", fontSize: '0.6rem', fontWeight: 700,
                 cursor: 'pointer', textDecoration: 'underline', color: '#C084FC',
-              }}>FORGOT_KEY?</span>
+              }}>
+                {isRegister ? 'HAVE_KEY? LOGIN' : 'NO_KEY? REGISTER'}
+              </span>
             </div>
           </div>
         </div>
